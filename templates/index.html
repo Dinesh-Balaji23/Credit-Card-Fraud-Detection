@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Credit Card Fraud Detection</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap');
+        
+        :root {
+            font-family: 'Space Grotesk', system-ui, sans-serif;
+            color: #f2f5ff;
+            background-color: #06090f;
+        }
+
+        @keyframes bg-pan {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        @keyframes floaty {
+            0% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+            100% {
+                transform: translateY(0px);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: linear-gradient(120deg, #05070f, #0c1424, #07090f);
+            background-size: 200% 200%;
+            animation: bg-pan 18s ease-in-out infinite;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        .ambient-orb {
+            position: absolute;
+            width: 360px;
+            height: 360px;
+            border-radius: 50%;
+            filter: blur(110px);
+            opacity: 0.35;
+            animation: floaty 16s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        .ambient-orb--accent {
+            background: rgba(248, 114, 56, 0.4);
+        }
+
+        .ambient-orb--mint {
+            background: rgba(79, 209, 197, 0.3);
+            animation-duration: 22s;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .card-sheen {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-sheen::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.08), transparent 60%);
+            transform: rotate(30deg);
+            pointer-events: none;
+        }
+
+        .glow-border {
+            box-shadow: 0 0 25px rgba(248, 114, 56, 0.15);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 60px;
+            animation: slideInDown 0.8s ease-out;
+        }
+
+        .header .badge {
+            display: inline-block;
+            padding: 6px 12px;
+            background: rgba(248, 114, 56, 0.2);
+            border: 1px solid rgba(248, 114, 56, 0.3);
+            border-radius: 20px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            color: rgba(248, 114, 56, 0.9);
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 3.5rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #f87238 0%, #4fd1c5 50%, #f87238 100%);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: bg-pan 8s ease-in-out infinite;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            color: rgba(242, 245, 255, 0.7);
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .main-grid {
+            display: grid;
+            gap: 40px;
+            grid-template-columns: 1fr;
+        }
+
+        @media (min-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr 1.2fr;
+            }
+        }
+
+        .form-card {
+            background: rgba(12, 20, 36, 0.8);
+            border: 1px solid rgba(242, 245, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: rgba(242, 245, 255, 0.6);
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(5, 7, 15, 0.8);
+            border: 1px solid rgba(242, 245, 255, 0.1);
+            border-radius: 12px;
+            color: #f2f5ff;
+            font-size: 16px;
+            font-family: 'Space Grotesk', system-ui, sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: rgba(248, 114, 56, 0.5);
+            box-shadow: 0 0 0 3px rgba(248, 114, 56, 0.1);
+        }
+
+        .form-group .description {
+            font-size: 12px;
+            color: rgba(242, 245, 255, 0.5);
+            margin-top: 6px;
+            font-style: italic;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #f87238 0%, #ea580c 100%);
+            color: #06090f;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            font-family: 'Space Grotesk', system-ui, sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(248, 114, 56, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .results-section {
+            animation: fadeInUp 0.8s ease-out 0.2s both;
+        }
+
+        .empty-state {
+            background: rgba(12, 20, 36, 0.6);
+            border: 2px dashed rgba(242, 245, 255, 0.1);
+            border-radius: 20px;
+            padding: 60px 40px;
+            text-align: center;
+        }
+
+        .empty-state h2 {
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: #f2f5ff;
+        }
+
+        .empty-state p {
+            color: rgba(242, 245, 255, 0.7);
+            line-height: 1.6;
+        }
+
+        .result-card {
+            background: rgba(12, 20, 36, 0.8);
+            border: 1px solid rgba(242, 245, 255, 0.1);
+            border-radius: 20px;
+            padding: 32px;
+            margin-bottom: 24px;
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        .result-card.success {
+            border-color: rgba(16, 185, 129, 0.3);
+            box-shadow: 0 0 25px rgba(16, 185, 129, 0.1);
+        }
+
+        .result-card.danger {
+            border-color: rgba(239, 68, 68, 0.3);
+            box-shadow: 0 0 25px rgba(239, 68, 68, 0.1);
+        }
+
+        .result-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+        }
+
+        .result-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            animation: pulse 2s infinite;
+        }
+
+        .result-title.success {
+            color: #10b981;
+        }
+
+        .result-title.danger {
+            color: #ef4444;
+        }
+
+        .result-metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .metric-item {
+            background: rgba(5, 7, 15, 0.6);
+            border: 1px solid rgba(242, 245, 255, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .metric-item:hover {
+            transform: translateY(-2px);
+            background: rgba(5, 7, 15, 0.8);
+        }
+
+        .metric-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: rgba(242, 245, 255, 0.6);
+            margin-bottom: 8px;
+        }
+
+        .metric-value {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #f2f5ff;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 60px 40px;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(242, 245, 255, 0.1);
+            border-top: 3px solid #f87238;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        .loading p {
+            color: rgba(242, 245, 255, 0.8);
+            animation: pulse 1.5s infinite;
+        }
+
+        .error-message {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 12px;
+            padding: 16px;
+            color: #ef4444;
+            font-size: 14px;
+            margin-top: 16px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px 16px;
+            }
+            
+            .header h1 {
+                font-size: 2.5rem;
+            }
+            
+            .form-card {
+                padding: 24px;
+            }
+            
+            .result-card {
+                padding: 24px;
+            }
+            
+            .result-header {
+                flex-direction: column;
+                gap: 16px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Ambient Orbs -->
+    <div class="ambient-orb ambient-orb--accent" style="top: -120px; right: -80px"></div>
+    <div class="ambient-orb ambient-orb--mint" style="bottom: -140px; left: -60px"></div>
+
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="badge">Machine Learning Security</div>
+            <h1>Fraud Detection System</h1>
+            <p>Real-time credit card fraud detection using advanced machine learning algorithms. Analyze transactions instantly with our production-ready AI system.</p>
+        </header>
+
+        <!-- Main Content -->
+        <div class="main-grid">
+            <!-- Form Section -->
+            <section class="form-card card-sheen glow-border">
+                <form id="fraudForm">
+                    <div class="form-group">
+                        <label for="credit_card_limit">Credit Card Limit ($)</label>
+                        <input type="text" id="credit_card_limit" name="credit_card_limit" 
+                               placeholder="e.g., 10000" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="transaction_amount">Transaction Amount ($)</label>
+                        <input type="text" id="transaction_amount" name="transaction_amount" 
+                               placeholder="e.g., 100" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="transaction_time">Transaction Time</label>
+                        <input type="datetime-local" id="transaction_time" name="transaction_time" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="user_city">Cardholder City</label>
+                        <input type="text" id="user_city" name="user_city" 
+                               list="cityList" placeholder="Type or select city..." required>
+                        <datalist id="cityList">
+                            <option value="Dallas, PA">
+                            <option value="Houston, PA">
+                            <option value="Auburn, MA">
+                            <option value="Orlando, WV">
+                            <option value="New York, NY">
+                            <option value="Atlanta, NY">
+                            <option value="Pittsburgh, PA">
+                            <option value="Birmingham, NJ">
+                            <option value="Washington, NH">
+                            <option value="Los Angeles, CA">
+                            <option value="Chicago, IL">
+                            <option value="Phoenix, AZ">
+                            <option value="Philadelphia, PA">
+                            <option value="San Antonio, TX">
+                            <option value="San Diego, CA">
+                            <option value="Dallas, TX">
+                            <option value="San Jose, CA">
+                            <option value="Austin, TX">
+                            <option value="Jacksonville, FL">
+                            <option value="Fort Worth, TX">
+                            <option value="Columbus, OH">
+                            <option value="Charlotte, NC">
+                            <option value="San Francisco, CA">
+                            <option value="Indianapolis, IN">
+                            <option value="Seattle, WA">
+                            <option value="Denver, CO">
+                            <option value="Boston, MA">
+                        </datalist>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="transaction_location">Transaction Location</label>
+                        <input type="text" id="transaction_location" name="transaction_location" 
+                               list="locationList" placeholder="Type or select location..." required>
+                        <datalist id="locationList">
+                            <option value="Dallas, PA">
+                            <option value="Houston, PA">
+                            <option value="Auburn, MA">
+                            <option value="Orlando, WV">
+                            <option value="New York, NY">
+                            <option value="Atlanta, NY">
+                            <option value="Pittsburgh, PA">
+                            <option value="Birmingham, NJ">
+                            <option value="Washington, NH">
+                            <option value="Los Angeles, CA">
+                            <option value="Chicago, IL">
+                            <option value="Phoenix, AZ">
+                            <option value="Philadelphia, PA">
+                            <option value="San Antonio, TX">
+                            <option value="San Diego, CA">
+                            <option value="Dallas, TX">
+                            <option value="San Jose, CA">
+                            <option value="Austin, TX">
+                            <option value="Jacksonville, FL">
+                            <option value="Fort Worth, TX">
+                            <option value="Columbus, OH">
+                            <option value="Charlotte, NC">
+                            <option value="San Francisco, CA">
+                            <option value="Indianapolis, IN">
+                            <option value="Seattle, WA">
+                            <option value="Denver, CO">
+                            <option value="Boston, MA">
+                        </datalist>
+                    </div>
+
+                    <button type="submit" class="btn" id="submitBtn">
+                        🔍 Detect Fraud
+                    </button>
+                </form>
+            </section>
+
+            <!-- Results Section -->
+            <section class="results-section">
+                <!-- Loading State -->
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>Analyzing transaction patterns...</p>
+                </div>
+
+                <!-- Empty State -->
+                <div class="empty-state card-sheen" id="emptyState">
+                    <h2>🤖 AI Analysis Ready</h2>
+                    <p>Enter transaction details above to get instant fraud detection analysis.</p>
+                </div>
+
+                <!-- Results Container -->
+                <div id="resultContainer" style="display: none;">
+                    <div class="result-card card-sheen" id="resultCard">
+                        <div class="result-header">
+                            <div class="result-title" id="resultTitle"></div>
+                        </div>
+                        <div class="result-metrics" id="resultMetrics"></div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script>
+        // Set current datetime as default
+        document.addEventListener('DOMContentLoaded', function() {
+            const now = new Date();
+            const datetime = now.toISOString().slice(0, 16);
+            document.getElementById('transaction_time').value = datetime;
+        });
+
+        // Form submission
+        document.getElementById('fraudForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            // Show loading
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('emptyState').style.display = 'none';
+            document.getElementById('resultContainer').style.display = 'none';
+            
+            // Disable button
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Analyzing...';
+            
+            // Get form data
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData);
+            
+            // Convert to proper format
+            const frontendInput = {
+                credit_card_limit: parseFloat(data.credit_card_limit) || 10000,
+                transaction_amount: parseFloat(data.transaction_amount) || 100,
+                transaction_time: data.transaction_time,
+                user_city: data.user_city,
+                transaction_location: data.transaction_location,
+                user_average_amount: 75.0,  // Fixed default
+                recent_transactions_count: 3  // Fixed default
+            };
+            
+            try {
+                // Call API
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(frontendInput)
+                });
+                
+                const result = await response.json();
+                
+                // Hide loading
+                document.getElementById('loading').style.display = 'none';
+                
+                if (response.ok) {
+                    // Display result
+                    displayResult(result);
+                } else {
+                    // Show error in console
+                    console.error('API Error:', result.error || 'An error occurred during analysis.');
+                }
+                
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('loading').style.display = 'none';
+            } finally {
+                // Re-enable button
+                submitBtn.disabled = false;
+                submitBtn.textContent = '🔍 Detect Fraud';
+            }
+        });
+
+        function displayResult(result) {
+            const resultContainer = document.getElementById('resultContainer');
+            const resultCard = document.getElementById('resultCard');
+            const resultTitle = document.getElementById('resultTitle');
+            const resultMetrics = document.getElementById('resultMetrics');
+            
+            // Set result class and title
+            resultCard.className = 'result-card card-sheen';
+            resultTitle.className = 'result-title';
+            
+            if (result.prediction === 'Fraud') {
+                resultCard.classList.add('danger');
+                resultTitle.classList.add('danger');
+                resultTitle.innerHTML = `🚨 Fraud Detected`;
+            } else {
+                resultCard.classList.add('success');
+                resultTitle.classList.add('success');
+                resultTitle.innerHTML = `✅ Transaction Safe`;
+            }
+            
+            // Create metrics
+            const probability = (result.probability * 100).toFixed(2);
+            const confidence = result.confidence;
+            const riskLevel = result.risk_level || 'LOW';
+            const timestamp = new Date(result.timestamp).toLocaleString();
+            
+            resultMetrics.innerHTML = `
+                <div class="metric-item">
+                    <div class="metric-label">Probability</div>
+                    <div class="metric-value">${probability}%</div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-label">Confidence</div>
+                    <div class="metric-value">${confidence}</div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-label">Risk Level</div>
+                    <div class="metric-value">${riskLevel}</div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-label">Analysis Time</div>
+                    <div class="metric-value">${timestamp}</div>
+                </div>
+            `;
+            
+            // Show result
+            resultContainer.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
